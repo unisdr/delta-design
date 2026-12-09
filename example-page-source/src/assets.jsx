@@ -55,18 +55,23 @@ function Sectors({ list }) {
 
 /* Sector tree select (design system "tree select"): the sector tree opens in a popover under the field, with tick boxes.
    Any level can be ticked. A parent shows a dash when something inside it is ticked but not the parent itself. */
-const inTree = (n, sel) => (n.children || []).some((c) => sel.includes(c.name) || inTree(c, sel));
 const matches = (n, q) => n.name.toLowerCase().includes(q) || (n.children || []).some((c) => matches(c, q));
 function SectorTreeSelect({ value, onChange, labelId }) {
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(() => new Set(SECTOR_TREE.map((n) => n.id)));
   const ql = q.trim().toLowerCase();
-  const toggle = (name) => onChange(value.includes(name) ? value.filter((x) => x !== name) : [...value, name]);
+  // Ticking a sector ticks everything inside it. Only the highest fully ticked sectors are kept in value.
+  const leaves = (n) => (n.children?.length ? n.children.flatMap(leaves) : [n.name]);
+  const find = (name, list = SECTOR_TREE) => { for (const n of list) { if (n.name === name) return n; const f = find(name, n.children || []); if (f) return f; } return null; };
+  const ticked = new Set(value.flatMap((name) => { const n = find(name); return n ? leaves(n) : [name]; }));
+  const state = (n) => { const l = leaves(n); const k = l.filter((x) => ticked.has(x)).length; return k === 0 ? 'none' : k === l.length ? 'all' : 'some'; };
+  const normalize = (set) => { const out = []; const walk = (list) => list.forEach((n) => { const l = leaves(n); if (l.every((x) => set.has(x))) out.push(n.name); else if (n.children?.length) walk(n.children); }); walk(SECTOR_TREE); return out; };
+  const toggle = (n) => { const set = new Set(ticked); const on = state(n) !== 'all'; leaves(n).forEach((x) => (on ? set.add(x) : set.delete(x))); onChange(normalize(set)); };
   const row = (n, depth) => {
     if (ql && !matches(n, ql)) return null;
     const kids = n.children || [];
     const isOpen = ql ? true : open.has(n.id);
-    const some = !value.includes(n.name) && inTree(n, value);
+    const st = state(n);
     return (
       <li key={n.id}>
         <div className="flex min-h-8 items-center gap-1" style={{ paddingLeft: depth * 16 }}>
@@ -76,7 +81,7 @@ function SectorTreeSelect({ value, onChange, labelId }) {
               <ChevronRight className="i" aria-hidden="true" style={{ transform: isOpen ? 'rotate(90deg)' : 'none' }} />
             </Button>
           ) : <span className="inline-block w-8" aria-hidden="true" />}
-          <Checkbox className="check" isSelected={value.includes(n.name)} isIndeterminate={some} onChange={() => toggle(n.name)}>
+          <Checkbox className="check" isSelected={st === 'all'} isIndeterminate={st === 'some'} onChange={() => toggle(n)}>
             {({ isIndeterminate }) => (<><span className="box" aria-hidden="true">{isIndeterminate ? <Minus className="i" /> : <Check className="i" />}</span>{n.name}</>)}
           </Checkbox>
         </div>
