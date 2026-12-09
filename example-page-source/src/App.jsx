@@ -17,10 +17,11 @@ import { GeoView } from './geo.jsx';
 import { SectorsView } from './sectors.jsx';
 import { ApiKeysView } from './apikeys.jsx';
 import { AssetsView } from './assets.jsx';
+import { BaselineView } from './baseline.jsx';
 import { DetailView } from '../lib/showcase';
 
 /* Prototype only: menu items that open a built screen. */
-const NAV_VIEWS = { ev: 'events', ss: 'system', am: 'access', om: 'orgs', gl: 'geo', sc: 'sectors', ak: 'apikeys', as: 'assets' };
+const NAV_VIEWS = { ev: 'events', ss: 'system', am: 'access', om: 'orgs', gl: 'geo', sc: 'sectors', ak: 'apikeys', as: 'assets', bd: 'baseline' };
 
 /* ---- Navigation structure (from the current DELTA nav) ---- */
 const NAV = [
@@ -50,6 +51,7 @@ const NAV = [
     { id: 'sc', label: 'Sectors' },
     { id: 'ak', label: 'API keys' },
     { id: 'as', label: 'Assets' },
+    { id: 'bd', label: 'Baseline data', desc: 'Asset values by year and area' },
   ] },
 ];
 const USER_MENU = [
@@ -75,12 +77,13 @@ const EVENTS = [
 ];
 const TONE = { 'Pending review': 'warning', Validated: 'positive', Draft: 'info', Rejected: 'critical', Archived: 'neutral' };
 
-/* Toast: 4s auto-dismiss, max 3 visible. React Aria Toast is still labelled UNSTABLE in the library. */
+/* Toast: 4s auto-dismiss, one at a time (a new toast closes the last). React Aria Toast is still labelled UNSTABLE in the library. */
 const toasts = new ToastQueue({ maxVisibleToasts: 3 });
-const notify = (title) => toasts.add({ title }, { timeout: 4000 });
+let lastToast = null;
+const notify = (title) => { if (lastToast) toasts.close(lastToast); const key = toasts.add({ title }, { timeout: 4000, onClose: () => { if (lastToast === key) lastToast = null; } }); lastToast = key; };
 
 export default function App() {
-  const [view, setView] = useState('events');
+  const [view, setView] = useState(import.meta.env.VITE_VIEW || 'events');
   const [openNav, setOpenNav] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [site, setSite] = useState('haiti');
@@ -117,6 +120,7 @@ export default function App() {
           <ToggleButton id="sectors" className="proto-btn">Sectors</ToggleButton>
           <ToggleButton id="apikeys" className="proto-btn">API keys</ToggleButton>
           <ToggleButton id="assets" className="proto-btn">Assets</ToggleButton>
+          <ToggleButton id="baseline" className="proto-btn">Baseline data</ToggleButton>
           <ToggleButton id="profile" className="proto-btn">Profile</ToggleButton>
         </ToggleButtonGroup>
       </div>
@@ -138,9 +142,13 @@ export default function App() {
           </div>
           <div className="flex items-center gap-4">
             <nav className="hidden md:flex gap-1" aria-label="Main">
-              {NAV.map((n) => (
-                <NavMenu key={n.id} {...n} openId={openNav} setOpenId={setOpenNav} onAction={(k) => { const v = NAV_VIEWS[k]; if (v) { setView(v); setOpenNav(null); } }} />
-              ))}
+              {NAV.map((n) => {
+                const cur = n.items.find((it) => NAV_VIEWS[it.id] === view);
+                const items = n.items.map((it) => ({ ...it, current: NAV_VIEWS[it.id] === view }));
+                return (
+                <NavMenu key={n.id} {...n} items={items} current={!!cur || (n.id === 'data' && !Object.values(NAV_VIEWS).includes(view))} openId={openNav} setOpenId={setOpenNav} onAction={(k) => { const v = NAV_VIEWS[k]; if (v) { setView(v); setOpenNav(null); } }} />
+                );
+              })}
             </nav>
             <ClickMenu
               placement="bottom end"
@@ -179,6 +187,7 @@ export default function App() {
           {view === 'sectors' && <SectorsView />}
           {view === 'apikeys' && <ApiKeysView notify={notify} />}
           {view === 'assets' && <AssetsView notify={notify} />}
+          {view === 'baseline' && <BaselineView notify={notify} />}
         </main>
       ) : (
       <main className="wrap">

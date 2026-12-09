@@ -291,7 +291,7 @@ html, html body { background: var(--bg) !important; color: var(--fg); }
   .check[data-disabled] { color: var(--fg-2); cursor: not-allowed; }
   .box { width: 16px; height: 16px; border: 1px solid var(--control-border); border-radius: 4px; background: var(--surface); display: grid; place-items: center; color: transparent; }
   .box .i { width: 12px; height: 12px; stroke-width: 2.5; }
-  .check[data-selected] .box { background: var(--accent); border-color: var(--accent); color: var(--fg-inverse); }
+  .check[data-indeterminate] .box, .check[data-selected] .box { background: var(--accent); border-color: var(--accent); color: var(--fg-inverse); }
   .check[data-focus-visible] .box, .check[data-focus-visible] .dot { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   .check[data-disabled] .box, .check[data-disabled] .dot { background: var(--inset); border-color: var(--border); }
   .dot { width: 16px; height: 16px; border: 1px solid var(--control-border); border-radius: 9999px; background: var(--surface); display: grid; place-items: center; }
@@ -324,3 +324,23 @@ html, html body { background: var(--bg) !important; color: var(--fg); }
   .mini-table th { text-align: left; height: 32px; padding: 0 8px; border-bottom: 1px solid var(--border); color: var(--fg-2); }
   .mini-table td { height: 32px; padding: 0 8px; border-bottom: 1px solid var(--border-subtle); }
 }
+
+@media (max-width: 640px) {
+  .bd-table { min-width: 0 !important; width: 100% !important; }
+  .bd-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .bd-table tbody, .bd-table tr { display: block; }
+  .bd-table tbody tr { padding: 10px 16px; border-bottom: 1px solid var(--border); }
+  .bd-table td { display: flex; gap: 12px; align-items: baseline; padding: 2px 0 !important; border: 0 !important; text-align: left !important; }
+  .bd-table td[data-label]::before { content: attr(data-label); flex: 0 0 120px; color: var(--fg-2); font-size: 13px; }
+  .bd-table td.num:last-child { padding-top: 6px !important; }
+}
+@media (max-width: 640px) {
+  .bd-table { display: block; }
+  .bd-table td { white-space: normal !important; }
+  .bd-table td > * { min-width: 0; flex-wrap: wrap; }
+}
+
+.bd-table td.bd-wrap { white-space: normal; padding-top: 10px; padding-bottom: 10px; }
+.bd-table th { white-space: nowrap; }
+.bd-sec { position: sticky; top: 0; z-index: 1; background: var(--surface); padding: 8px 12px 4px; font-size: 13px; font-weight: 500; color: var(--fg-2); }
+.bd-opt { padding-top: 6px; padding-bottom: 6px; height: auto; min-height: 48px; }

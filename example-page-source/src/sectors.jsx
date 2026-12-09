@@ -6,7 +6,7 @@ import { TreeList, allIds, filterTree } from './kit.jsx';
 const LEVELS = ['Type', 'Sector', 'Sub-sector', 'Category'];
 let n = 0;
 const S = (name, description, children) => ({ id: `s${++n}`, name, description, children });
-const SECTORS = [
+export const SECTOR_TREE = [
   S('Social', 'Services and assets that support people\'s living conditions.', [
     S('Housing', 'Dwellings and household goods.', [S('Urban housing', 'Dwellings in towns and cities.'), S('Rural housing', 'Dwellings outside towns and cities.')]),
     S('Education', 'Schools, universities and training centres.', [S('Pre-primary and primary', 'Education up to the end of primary school.'), S('Secondary', 'Lower and upper secondary education.'), S('Tertiary and vocational', 'Universities and vocational training.')]),
@@ -40,8 +40,8 @@ const count = (nodes) => nodes.reduce((t, x) => t + 1 + count(x.children || []),
 
 export function SectorsView() {
   const [q, setQ] = useState('');
-  const [open, setOpen] = useState(new Set(SECTORS.map((s) => s.id)));
-  const nodes = useMemo(() => filterTree(SECTORS, q), [q]);
+  const [open, setOpen] = useState(new Set(SECTOR_TREE.map((s) => s.id)));
+  const nodes = useMemo(() => filterTree(SECTOR_TREE, q), [q]);
   const expanded = q.trim() ? new Set(allIds(nodes)) : open;
   const total = count(nodes);
 
@@ -57,7 +57,7 @@ export function SectorsView() {
           <Input className="input w-full" placeholder="Search sectors" />
         </SearchField>
         <span className="ml-auto flex gap-2">
-          <DButton variant="ghost" isDisabled={!!q.trim()} onPress={() => setOpen(new Set(allIds(SECTORS)))}>Expand all</DButton>
+          <DButton variant="ghost" isDisabled={!!q.trim()} onPress={() => setOpen(new Set(allIds(SECTOR_TREE)))}>Expand all</DButton>
           <DButton variant="ghost" isDisabled={!!q.trim()} onPress={() => setOpen(new Set())}>Collapse all</DButton>
         </span>
       </div>
