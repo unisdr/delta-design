@@ -2,7 +2,7 @@
 
 Design rules for anyone building DELTA UI, human or AI-assisted ("vibe coding"). Read this before writing UI code. The code standards are in [AGENTS.md](https://github.com/PreventionWeb/delta/blob/main/AGENTS.md) in the DELTA repo; this file covers the visual and interaction side only.
 
-Status: draft v0.7.4, written from `tokens.json` v0.7.4. Owner: the DELTA design lead (UNDRR, IDTS unit). No items are pending; the earlier proposals were agreed on 2026-11-09, the added components on 2026-11-10, WCAG 2.2 on 2026-11-11 the table, pagination and tree list rules on 2026-11-12, and the clean-up of this file on 2026-12-08 (chart tokens, dialog scope, one toast at a time, writing rules in their own section).
+Status: draft v0.7.4, written from `tokens.json` v0.7.4. Owner: the DELTA design lead (UNDRR, IDTS unit). No items are pending; the earlier proposals were agreed on 2026-11-09, the added components on 2026-11-10, WCAG 2.2 on 2026-11-11 the table, pagination and tree list rules on 2026-11-12, and the clean-up of this file on 2026-12-08 (chart tokens, dialog scope, one toast at a time, writing rules in their own section) and the footer on 2026-12-09.
 
 ## Source of truth
 
@@ -122,6 +122,7 @@ Built on React Aria. Figma has every component below with its states. Components
 - **Toast**: 320px, bottom right, `--toast-bg` with white text, icon in status colour (success uses `--good-on-dark` so it reads on the dark background; the other statuses are not agreed yet). Auto-dismiss 4s, critical stays until dismissed. One toast at a time: a new toast closes the one showing.
 - **Checkbox** 16px radius 4, **radio** 16px, **switch** 32x18, **date picker** (input with calendar button, popover calendar with 32px day cells, selected = accent fill).
 - **Top nav**: 48px on the page colour, subtle bottom border. Left: DELTA wordmark plus instance selector (bordered select trigger). Right: Data, Analysis, About, Settings (quiet pill triggers, 32px, `--fg-2`; hover/open `--inset` at 55%; current `--inset`; no underline, no accent) plus avatar menu. Dropdown items are label only. Below 768px: hamburger, full-height menu, groups separated by 1px `--border` dividers, group titles section-title, items 14px `--fg-2`. React Aria MenuBar, MenuTrigger and Menu.
+- **Footer**: on the page colour with a subtle top border, 12px `--fg-2` text. Row 1: site name, then About the system, Support and FAQ (same names as the menu). Row 2, below a subtle divider: the tagline, then Privacy policy and Terms and conditions (each only when set in System settings, opening in a new tab with an external-link icon and "opens in a new tab" for screen readers) and the version number. Rows stack on phones. Shown on every page, the log-in page included, so the legal links are always reachable.
 
 ### Added components (agreed 2026-11-10)
 
