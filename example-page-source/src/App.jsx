@@ -6,7 +6,7 @@ import {
   UNSTABLE_Toast as Toast, UNSTABLE_ToastContent as ToastContent,
 } from 'react-aria-components';
 import { Download, Plus, X, Menu as MenuIcon, CircleCheck } from 'lucide-react';
-import { DButton, Badge, NavMenu, ClickMenu, SiteTrigger, FilterSelect } from './ui.jsx';
+import { DButton, Badge, NavMenu, ClickMenu, SiteTrigger, FilterSelect, SiteFooter } from './ui.jsx';
 import { FormsView, StatesView, ChartsView } from './views.jsx';
 import { LoginView } from '../lib/Login';
 import { AccessView } from './access.jsx';
@@ -127,7 +127,7 @@ export default function App() {
       </div>
   );
 
-  if (view === 'login' || view === 'reset') return <div><LoginView initialStep={view === 'reset' ? 'reset' : 'signin'} onSignedIn={() => setView('events')} />{proto}</div>;
+  if (view === 'login' || view === 'reset') return <div><LoginView initialStep={view === 'reset' ? 'reset' : 'signin'} onSignedIn={() => setView('events')} /><SiteFooter />{proto}</div>;
 
   return (
     <div>
@@ -264,6 +264,8 @@ export default function App() {
         <div className="h-16" />
       </main>
       )}
+
+      <SiteFooter />
 
       {/* ---- Dialog ---- */}
       <ModalOverlay className="scrim" isOpen={!!target} onOpenChange={(o) => { if (!o) setTarget(null); }} isDismissable>
