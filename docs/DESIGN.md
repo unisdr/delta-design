@@ -54,6 +54,7 @@ The standard is WCAG 2.2 AA (agreed 2026-11-11, replaces 2.1 AA). The contrast r
 - Sentence case for headings, labels and buttons.
 - UK English, with "organization" written with a z as in the current system and United Nations usage.
 - Hyphens, not em-dashes, in copy (house style).
+- Required fields: add "(required)" after the label, in `--fg-2`. Optional fields have no marker. Agreed 2026-12-09 (W3C WAI: put the word "required" in the label).
 
 ## Colour
 
