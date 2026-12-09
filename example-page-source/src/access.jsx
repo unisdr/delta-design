@@ -6,6 +6,7 @@ import {
 import { Plus, Pencil, Send, Trash2, ChevronLeft, ChevronRight, ChevronDown, Check, X } from 'lucide-react';
 import { DButton, Badge, FilterSelect, SortColumn, sortRows, Pagination } from './ui.jsx';
 import { Tooltip } from '../lib/index';
+import { Dlg, Field } from './kit.jsx';
 
 const ROLES = [
   { id: 'Data viewer', desc: 'view data and use analytics.' },
@@ -44,10 +45,10 @@ function Clip({ w, children }) {
   return <span className="block truncate" style={{ maxWidth: w }} title={text}>{children}</span>;
 }
 
-function FormSelect({ label, items, value, onChange, placeholder, error }) {
+function FormSelect({ label, items, value, onChange, placeholder, error, required, onAdd, addLabel }) {
   return (
-    <Select className="field" selectedKey={value} onSelectionChange={onChange} isInvalid={!!error}>
-      <Label className="field-label">{label}</Label>
+    <Select className="field" selectedKey={value} onSelectionChange={(k) => (k === '__add' ? onAdd() : onChange(k))} isInvalid={!!error}>
+      <Label className="field-label">{label}{required && <span className="font-normal text-fg-2"> (required)</span>}</Label>
       <Button className="select-trigger">
         <SelectValue className="sel-value">{({ selectedText }) => selectedText || <span className="text-fg-2">{placeholder}</span>}</SelectValue>
         <ChevronDown className="i chev" aria-hidden="true" />
@@ -61,6 +62,7 @@ function FormSelect({ label, items, value, onChange, placeholder, error }) {
                 {({ isSelected }) => (<><span className="option-label">{o}</span>{isSelected && <Check className="i" aria-hidden="true" />}</>)}
               </ListBoxItem>
             ))}
+          {onAdd && <ListBoxItem id="__add" textValue={addLabel} className="menu-item border-t border-border-subtle"><span className="option-label inline-flex items-center gap-2"><Plus className="i" aria-hidden="true" />{addLabel}</span></ListBoxItem>}
           </ListBox>
         </div>
       </Popover>
@@ -74,6 +76,10 @@ function InviteDialog({ isOpen, onClose, onInvite, user }) {
   const [org, setOrg] = useState(user?.org ?? null);
   const [role, setRole] = useState(user?.role ?? null);
   const [errs, setErrs] = useState({});
+  const [orgs, setOrgs] = useState(ORGS);
+  const [addOrg, setAddOrg] = useState(false);
+  const [newOrg, setNewOrg] = useState('');
+  const [newOrgErr, setNewOrgErr] = useState('');
   const clear = (k) => setErrs((e) => ({ ...e, [k]: undefined }));
   const reset = () => { setEmail(user?.email ?? ''); setOrg(user?.org ?? null); setRole(user?.role ?? null); setErrs({}); };
   const submit = (e) => {
@@ -90,7 +96,8 @@ function InviteDialog({ isOpen, onClose, onInvite, user }) {
   };
   const desc = ROLES.find((r) => r.id === role)?.desc;
   return (
-    <ModalOverlay className="scrim" isOpen={isOpen} onOpenChange={(o) => { if (!o) { reset(); onClose(); } }} isDismissable>
+    <>
+    <ModalOverlay className="scrim" isOpen={isOpen} onOpenChange={(o) => { if (!o) { reset(); onClose(); } }} isDismissable={false}>
       <Modal className="modal">
         <Dialog className="modal-dialog">
           {({ close }) => (
@@ -101,13 +108,15 @@ function InviteDialog({ isOpen, onClose, onInvite, user }) {
               </div>
               <div className="modal-body flex flex-col gap-6">
                 <TextField className="field" type="email" value={email} onChange={(v) => { setEmail(v); clear('email'); }} isInvalid={!!errs.email}>
-                  <Label className="field-label">Email address</Label>
+                  <Label className="field-label">Email address<span className="font-normal text-fg-2"> (required)</span></Label>
                   <Input className="input w-full" placeholder="name@organization.org" />
+                  {editing && <Text slot="description" className="field-help">Only the main admin can change the email address.</Text>}
                   <FieldError className="field-error">{errs.email}</FieldError>
                 </TextField>
-                <FormSelect label="Organization" items={ORGS} value={org} onChange={(v) => { setOrg(v); clear('org'); }} placeholder="Select an organization" error={errs.org} />
+                <FormSelect label="Organization" required items={orgs} value={org} onChange={(v) => { setOrg(v); clear('org'); }} placeholder="Select an organization" error={errs.org}
+                  onAdd={() => setAddOrg(true)} addLabel="Add organization" />
                 <div className="flex flex-col gap-2">
-                  <FormSelect label="Role" items={ROLES.map((r) => r.id)} value={role} onChange={(v) => { setRole(v); clear('role'); }} placeholder="Select a role" error={errs.role} />
+                  <FormSelect label="Role" required items={ROLES.map((r) => r.id)} value={role} onChange={(v) => { setRole(v); clear('role'); }} placeholder="Select a role" error={errs.role} />
                   {desc && <p className="field-help" aria-live="polite">A {role.toLowerCase()} can {desc}</p>}
                 </div>
               </div>
@@ -120,6 +129,18 @@ function InviteDialog({ isOpen, onClose, onInvite, user }) {
         </Dialog>
       </Modal>
     </ModalOverlay>
+      {addOrg && (
+        <Dlg title="Add organization" submitLabel="Add organization" onClose={() => { setAddOrg(false); setNewOrg(''); setNewOrgErr(''); }}
+          onSubmit={() => {
+            const n = newOrg.trim();
+            if (!n) { setNewOrgErr('Enter a name.'); return; }
+            if (orgs.some((o) => o.toLowerCase() === n.toLowerCase())) { setNewOrgErr(`${n} is already in the list.`); return; }
+            ORGS.push(n); setOrgs([...ORGS]); setOrg(n); clear('org'); setAddOrg(false); setNewOrg(''); setNewOrgErr('');
+          }}>
+          <Field label="Name" value={newOrg} onChange={(v) => { setNewOrg(v); setNewOrgErr(''); }} error={newOrgErr} autoFocus help="It is also added to Organization management." />
+        </Dlg>
+      )}
+    </>
   );
 }
 
@@ -217,7 +238,7 @@ export function AccessView({ notify }) {
           }} />
       )}
 
-      <ModalOverlay className="scrim" isOpen={!!del} onOpenChange={(o) => { if (!o) setDel(null); }} isDismissable>
+      <ModalOverlay className="scrim" isOpen={!!del} onOpenChange={(o) => { if (!o) setDel(null); }} isDismissable={false}>
         <Modal className="modal">
           <Dialog className="modal-dialog" role="alertdialog">
             {({ close }) => (

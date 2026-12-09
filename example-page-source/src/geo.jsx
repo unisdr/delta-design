@@ -72,7 +72,7 @@ function DivisionDialog({ tree, item, parentId, onClose, onSave }) {
       </div>
       <Field label="National ID" value={f.nationalId} onChange={set('nationalId')} error={err.nationalId} help="The code your country uses for this division, for example HT0112." />
       <div className="field">
-        <span className="field-label">Boundary <span className="font-normal text-fg-2">(optional)</span></span>
+        <span className="field-label">Boundary</span>
         {item?.geometry && !f.file && <BoundaryPreview id={item.id} name={item.name} />}
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-fg">{f.file ? f.file : f.geometry ? 'Boundary file uploaded' : 'No boundary file'}</span>

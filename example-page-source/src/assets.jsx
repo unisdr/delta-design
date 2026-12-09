@@ -119,7 +119,7 @@ export function AssetDialog({ item, initialName = '', onClose, onSave }) {
       </div>
       <Field label="Unit" optional value={f.unit} onChange={set('unit')} help="What one is counted in, for example dwelling, km or m². Used for values in Baseline data and in Damages." />
       <div className="field">
-        <span className="field-label" id="asset-sectors">Sectors <span className="font-normal text-fg-2">(optional)</span></span>
+        <span className="field-label" id="asset-sectors">Sectors</span>
         <SectorTreeSelect value={f.sectors} onChange={set('sectors')} labelId="asset-sectors" />
         {f.sectors.length > 0 && (
           <ul className="flex flex-col rounded-md border border-border bg-surface" aria-labelledby="asset-sectors">

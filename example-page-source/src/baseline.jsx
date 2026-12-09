@@ -85,7 +85,7 @@ function AssetPicker({ assets, value, onChange, error, onCreate, scope = 'All' }
     <ComboBox className="field" selectedKey={key} inputValue={text} onInputChange={setText} defaultFilter={() => true}
       onSelectionChange={(k) => { if (k == null) return; const id = Number(String(k).split(':').pop()); setKey(home(id)); setText(A[id].name); onChange(id); }}
       isInvalid={!!error} menuTrigger="focus" allowsEmptyCollection>
-      <Label className="field-label">Asset</Label>
+      <Label className="field-label">Asset<span className="font-normal text-fg-2"> (required)</span></Label>
       <div className="relative">
         <Input className="input w-full" placeholder="Search by name, sector, category or national ID" style={{ paddingRight: 36 }} />
         <Button className="icon-btn absolute right-1 top-1/2 -translate-y-1/2" aria-label="Show assets"><ChevronDown className="i" aria-hidden="true" /></Button>

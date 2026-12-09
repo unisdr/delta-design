@@ -51,7 +51,7 @@ function OrgDialog({ org, names, onClose, onSave }) {
               </div>
               <div className="modal-body">
                 <TextField className="field" value={name} onChange={(v) => { setName(v); setErr(''); }} isInvalid={!!err} autoFocus>
-                  <Label className="field-label">Name</Label>
+                  <Label className="field-label">Name<span className="font-normal text-fg-2"> (required)</span></Label>
                   <Input className="input w-full" />
                   <FieldError className="field-error">{err}</FieldError>
                 </TextField>

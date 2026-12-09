@@ -43,7 +43,7 @@ export function Dlg({ title, onClose, onSubmit, submitLabel, destructive, alert,
 export function Field({ label, value, onChange, error, help, optional, multiline, ...rest }) {
   return (
     <TextField className="field" value={value} onChange={onChange} isInvalid={!!error} {...rest}>
-      <Label className="field-label">{label}{optional && <span className="font-normal text-fg-2"> (optional)</span>}</Label>
+      <Label className="field-label">{label}{!optional && <span className="font-normal text-fg-2"> (required)</span>}</Label>
       {multiline ? <TextArea className="input w-full" rows={3} style={{ height: 'auto', paddingTop: 6, paddingBottom: 6, resize: 'vertical' }} /> : <Input className="input w-full" />}
       {help && !error && <Text slot="description" className="field-help">{help}</Text>}
       <FieldError className="field-error">{error}</FieldError>

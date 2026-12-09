@@ -34,7 +34,7 @@ function Dlg({ title, onClose, onSubmit, submitLabel, destructive, children, wid
 function Text1({ label, value, onChange, error, ...rest }) {
   return (
     <TextField className="field" value={value} onChange={onChange} isInvalid={!!error} {...rest}>
-      <Label className="field-label">{label}</Label>
+      <Label className="field-label">{label}<span className="font-normal text-fg-2"> (required)</span></Label>
       <Input className="input w-full" />
       <FieldError className="field-error">{error}</FieldError>
     </TextField>
