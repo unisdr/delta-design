@@ -41,8 +41,8 @@ Settings is a desktop dropdown and a mobile menu group.
 - Data: Hazardous events, Disaster events, Disaster impact
 - Analysis: Sectors, Hazards, Disaster events
 - About: About the system, Technical specifications, Partners, Methodologies, Support, FAQ
-- Settings: System settings, Access management, Organization management, Geographic levels, Sectors, API keys, Assets, Baseline data
+- Settings: System settings, Access management, Organization management, Geographic levels, Sectors, API keys, Assets, Baseline data, Human effects breakdowns
 - Avatar menu: Profile, Change password, TOTP (2FA), then a divider and Sign out
 
-Human effects is part of Disaster impact, not a Settings item.
+Human effects data is entered in Disaster impact. Human effects breakdowns in Settings is where admins set up the country's own breakdowns (today "Human effects", "Manage disaggregations").
 
