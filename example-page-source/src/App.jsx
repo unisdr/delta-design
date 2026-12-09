@@ -6,7 +6,7 @@ import {
   UNSTABLE_Toast as Toast, UNSTABLE_ToastContent as ToastContent,
 } from 'react-aria-components';
 import { Download, Plus, X, Menu as MenuIcon, CircleCheck } from 'lucide-react';
-import { DButton, Badge, NavMenu, ClickMenu, SiteTrigger, FilterSelect } from './ui.jsx';
+import { DButton, Badge, NavMenu, ClickMenu, SiteTrigger, FilterSelect, SiteFooter } from './ui.jsx';
 import { FormsView, StatesView, ChartsView } from './views.jsx';
 import { LoginView } from '../lib/Login';
 import { AccessView } from './access.jsx';
@@ -17,25 +17,26 @@ import { GeoView } from './geo.jsx';
 import { SectorsView } from './sectors.jsx';
 import { ApiKeysView } from './apikeys.jsx';
 import { AssetsView } from './assets.jsx';
+import { BaselineView } from './baseline.jsx';
 import { DetailView } from '../lib/showcase';
 
 /* Prototype only: menu items that open a built screen. */
-const NAV_VIEWS = { ev: 'events', ss: 'system', am: 'access', om: 'orgs', gl: 'geo', sc: 'sectors', ak: 'apikeys', as: 'assets' };
+const NAV_VIEWS = { ev: 'events', ss: 'system', am: 'access', om: 'orgs', gl: 'geo', sc: 'sectors', ak: 'apikeys', as: 'assets', bd: 'baseline' };
 
 /* ---- Navigation structure (from the current DELTA nav) ---- */
 const NAV = [
   { id: 'data', label: 'Data', current: true, items: [
-    { id: 'haz', label: 'Hazardous events', desc: 'Monitor hazardous situations' },
-    { id: 'ev', label: 'Disaster events', desc: 'View all events', current: true },
-    { id: 'rec', label: 'Disaster impact', desc: 'Complete disaster documentations' },
+    { id: 'haz', label: 'Hazardous events' },
+    { id: 'ev', label: 'Disaster events', current: true },
+    { id: 'rec', label: 'Disaster impact' },
   ] },
   { id: 'analysis', label: 'Analysis', items: [
-    { id: 'sec', label: 'Sectors', desc: 'Analyze data by sectors' },
-    { id: 'hz', label: 'Hazards', desc: 'Analyze data by hazards' },
-    { id: 'evs', label: 'Disaster events', desc: 'Analyze data by disaster events' },
+    { id: 'sec', label: 'Sectors' },
+    { id: 'hz', label: 'Hazards' },
+    { id: 'evs', label: 'Disaster events' },
   ] },
   { id: 'about', label: 'About', items: [
-    { id: 'sys', label: 'About the system', desc: 'System information' },
+    { id: 'sys', label: 'About the system' },
     { id: 'tech', label: 'Technical specifications' },
     { id: 'part', label: 'Partners' },
     { id: 'meth', label: 'Methodologies' },
@@ -43,13 +44,15 @@ const NAV = [
     { id: 'faq', label: 'FAQ' },
   ] },
   { id: 'settings', label: 'Settings', align: 'end', items: [
-    { id: 'ss', label: 'System settings', desc: 'Configure system preferences' },
-    { id: 'am', label: 'Access management', desc: 'Manage user permissions' },
-    { id: 'om', label: 'Organization management', desc: 'Manage organizations' },
+    { id: 'ss', label: 'System settings' },
+    { id: 'am', label: 'Access management' },
+    { id: 'om', label: 'Organization management' },
     { id: 'gl', label: 'Geographic levels' },
     { id: 'sc', label: 'Sectors' },
     { id: 'ak', label: 'API keys' },
     { id: 'as', label: 'Assets' },
+    { id: 'bd', label: 'Baseline data' },
+    { id: 'he', label: 'Human effects breakdowns' },
   ] },
 ];
 const USER_MENU = [
@@ -60,8 +63,8 @@ const USER_MENU = [
   { id: 'out', label: 'Sign out' },
 ];
 const SITES = [
-  { id: 'haiti', label: 'DGPC Haiti', desc: 'Official' },
-  { id: 'training', label: 'DGPC Haiti Training', desc: 'Training' },
+  { id: 'haiti', label: 'DGPC Haiti' },
+  { id: 'training', label: 'DGPC Haiti Training' },
 ];
 
 const EVENTS = [
@@ -75,12 +78,13 @@ const EVENTS = [
 ];
 const TONE = { 'Pending review': 'warning', Validated: 'positive', Draft: 'info', Rejected: 'critical', Archived: 'neutral' };
 
-/* Toast: 4s auto-dismiss, max 3 visible. React Aria Toast is still labelled UNSTABLE in the library. */
+/* Toast: 4s auto-dismiss, one at a time (a new toast closes the last). React Aria Toast is still labelled UNSTABLE in the library. */
 const toasts = new ToastQueue({ maxVisibleToasts: 3 });
-const notify = (title) => toasts.add({ title }, { timeout: 4000 });
+let lastToast = null;
+const notify = (title) => { if (lastToast) toasts.close(lastToast); const key = toasts.add({ title }, { timeout: 4000, onClose: () => { if (lastToast === key) lastToast = null; } }); lastToast = key; };
 
 export default function App() {
-  const [view, setView] = useState('events');
+  const [view, setView] = useState(import.meta.env.VITE_VIEW || 'events');
   const [openNav, setOpenNav] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [site, setSite] = useState('haiti');
@@ -117,12 +121,13 @@ export default function App() {
           <ToggleButton id="sectors" className="proto-btn">Sectors</ToggleButton>
           <ToggleButton id="apikeys" className="proto-btn">API keys</ToggleButton>
           <ToggleButton id="assets" className="proto-btn">Assets</ToggleButton>
+          <ToggleButton id="baseline" className="proto-btn">Baseline data</ToggleButton>
           <ToggleButton id="profile" className="proto-btn">Profile</ToggleButton>
         </ToggleButtonGroup>
       </div>
   );
 
-  if (view === 'login' || view === 'reset') return <div><LoginView initialStep={view === 'reset' ? 'reset' : 'signin'} onSignedIn={() => setView('events')} />{proto}</div>;
+  if (view === 'login' || view === 'reset') return <div><LoginView initialStep={view === 'reset' ? 'reset' : 'signin'} onSignedIn={() => setView('events')} /><SiteFooter />{proto}</div>;
 
   return (
     <div>
@@ -138,9 +143,13 @@ export default function App() {
           </div>
           <div className="flex items-center gap-4">
             <nav className="hidden md:flex gap-1" aria-label="Main">
-              {NAV.map((n) => (
-                <NavMenu key={n.id} {...n} openId={openNav} setOpenId={setOpenNav} onAction={(k) => { const v = NAV_VIEWS[k]; if (v) { setView(v); setOpenNav(null); } }} />
-              ))}
+              {NAV.map((n) => {
+                const cur = n.items.find((it) => NAV_VIEWS[it.id] === view);
+                const items = n.items.map((it) => ({ ...it, current: NAV_VIEWS[it.id] === view }));
+                return (
+                <NavMenu key={n.id} {...n} items={items} current={!!cur || (n.id === 'data' && !Object.values(NAV_VIEWS).includes(view))} openId={openNav} setOpenId={setOpenNav} onAction={(k) => { const v = NAV_VIEWS[k]; if (v) { setView(v); setOpenNav(null); } }} />
+                );
+              })}
             </nav>
             <ClickMenu
               placement="bottom end"
@@ -179,6 +188,7 @@ export default function App() {
           {view === 'sectors' && <SectorsView />}
           {view === 'apikeys' && <ApiKeysView notify={notify} />}
           {view === 'assets' && <AssetsView notify={notify} />}
+          {view === 'baseline' && <BaselineView notify={notify} />}
         </main>
       ) : (
       <main className="wrap">
@@ -254,6 +264,8 @@ export default function App() {
         <div className="h-16" />
       </main>
       )}
+
+      <SiteFooter />
 
       {/* ---- Dialog ---- */}
       <ModalOverlay className="scrim" isOpen={!!target} onOpenChange={(o) => { if (!o) setTarget(null); }} isDismissable>

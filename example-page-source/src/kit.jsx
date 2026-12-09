@@ -14,11 +14,11 @@ export function Clip({ w, children }) {
 /* Dialog with a form. Pass onSubmit for a form with Cancel and a main button; leave it out for a dialog with only Close. */
 export function Dlg({ title, onClose, onSubmit, submitLabel, destructive, alert, wide, closeLabel = 'Close', children }) {
   return (
-    <ModalOverlay className="scrim" isOpen onOpenChange={(o) => { if (!o) onClose(); }} isDismissable>
+    <ModalOverlay className="scrim" isOpen onOpenChange={(o) => { if (!o) onClose(); }} isDismissable={false}>
       <Modal className="modal" style={wide ? { width: 560 } : undefined}>
         <Dialog className="modal-dialog" role={alert ? 'alertdialog' : 'dialog'}>
           {({ close }) => (
-            <form onSubmit={(e) => { e.preventDefault(); onSubmit?.(); }} noValidate>
+            <form onSubmit={(e) => { e.preventDefault(); e.stopPropagation(); onSubmit?.(); }} noValidate>
               <div className="modal-head">
                 <Heading slot="title" className="t-section">{title}</Heading>
                 <Button className="icon-btn" aria-label="Close" onPress={close}><X className="i" aria-hidden="true" /></Button>

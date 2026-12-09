@@ -212,3 +212,39 @@ export function Pagination({ total, page, pageSize, onPage, onPageSize, noun }) 
     </div>
   );
 }
+
+/* Site footer. Privacy policy and terms come from System settings and show only when set. */
+export function SiteFooter({ siteName = 'DELTA Resilience', privacyUrl = '#privacy', termsUrl = '#terms', version = '1.0.0' }) {
+  const ext = (href, label) => (
+    <a href={href} target="_blank" rel="noreferrer" className="foot-link">
+      {label}<ExternalLinkIcon /><span className="sr-only"> (opens in a new tab)</span>
+    </a>
+  );
+  return (
+    <footer className="site-foot">
+      <div className="wrap foot-inner">
+        <div className="foot-row">
+          <span className="foot-name">{siteName}</span>
+          <nav aria-label="Footer">
+            <ul className="foot-links">
+              <li><a href="#about" className="foot-link">About the system</a></li>
+              <li><a href="#support" className="foot-link">Support</a></li>
+              <li><a href="#faq" className="foot-link">FAQ</a></li>
+            </ul>
+          </nav>
+        </div>
+        <div className="foot-row foot-row-2">
+          <p className="foot-text">Tracking the costs of disasters is a vital step toward risk-informed development, and investing in disaster risk reduction.</p>
+          <ul className="foot-links">
+            {privacyUrl && <li>{ext(privacyUrl, 'Privacy policy')}</li>}
+            {termsUrl && <li>{ext(termsUrl, 'Terms and conditions')}</li>}
+            {version && <li className="foot-version">Version {version}</li>}
+          </ul>
+        </div>
+      </div>
+    </footer>
+  );
+}
+function ExternalLinkIcon() {
+  return <svg className="foot-ext" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>;
+}

@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
-import { Button, Table, TableHeader, TableBody, Column, Row, Cell, SearchField, Input } from 'react-aria-components';
-import { Plus, Pencil, Trash2, Eye, Upload, Download } from 'lucide-react';
+import { createStore, useStore } from './store.js';
+import { Button, Table, TableHeader, TableBody, Column, Row, Cell, SearchField, Input, Checkbox, DialogTrigger, Popover, Dialog } from 'react-aria-components';
+import { Plus, Pencil, Trash2, Eye, Upload, Download, Check, Minus, ChevronRight, ChevronDown, X } from 'lucide-react';
 import { DButton, FilterSelect, SortColumn, sortRows, Pagination } from './ui.jsx';
-import { Tooltip, MultiSelect, FileUpload } from '../lib/index';
+import { Tooltip, FileUpload } from '../lib/index';
+import { SECTOR_TREE } from './sectors.jsx';
 import { Dlg, Field, Clip } from './kit.jsx';
 
-const SECTORS = ['Agriculture', 'Commerce', 'Education', 'Energy', 'Fisheries', 'Health', 'Housing', 'Telecommunications', 'Tourism', 'Transport', 'Water and sanitation'];
+export const SECTORS = ['Agriculture', 'Commerce', 'Education', 'Energy', 'Fisheries and aquaculture', 'Health', 'Housing', 'Telecommunications', 'Tourism', 'Transport', 'Water and sanitation'];
 const B = (id, name, category, sectors, notes = '') => ({ id, name, category, sectors, notes, nationalId: '', builtIn: true });
-const ASSETS = [
+const ASSETS0 = [
   { id: 101, name: 'Community cyclone shelter', category: 'Public buildings', sectors: ['Housing', 'Education'], notes: 'Shelters built under the 2019 national programme. Often shared with a school.', nationalId: 'HT-ABR', builtIn: false },
   { id: 102, name: 'Tap-tap station', category: 'Transport facilities', sectors: ['Transport'], notes: '', nationalId: 'HT-TTS', builtIn: false },
   { id: 103, name: 'Lakou (shared family compound)', category: 'Dwellings', sectors: ['Housing'], notes: 'Counted as one asset per compound, not per house.', nationalId: '', builtIn: false },
@@ -27,18 +29,22 @@ const ASSETS = [
   B(14, 'Mobile network tower', 'Networks', ['Telecommunications']),
   B(15, 'Irrigation canal', 'Farm infrastructure', ['Agriculture', 'Water and sanitation']),
   B(16, 'Grain storage facility', 'Farm infrastructure', ['Agriculture']),
-  B(17, 'Fishing boat', 'Vessels and gear', ['Fisheries']),
+  B(17, 'Fishing boat', 'Vessels and gear', ['Fisheries and aquaculture']),
   B(18, 'Market building', 'Trade facilities', ['Commerce']),
   B(19, 'Hotel', 'Accommodation', ['Tourism']),
-  B(20, 'Port facility', 'Ports and airports', ['Transport', 'Commerce', 'Fisheries']),
+  B(20, 'Port facility', 'Ports and airports', ['Transport', 'Commerce', 'Fisheries and aquaculture']),
   B(21, 'Airport runway', 'Ports and airports', ['Transport']),
   B(22, 'Solar mini-grid', 'Electricity', ['Energy']),
   B(23, 'Livestock shelter', 'Farm infrastructure', ['Agriculture']),
-  B(24, 'Cold storage room', 'Trade facilities', ['Commerce', 'Fisheries', 'Agriculture']),
+  B(24, 'Cold storage room', 'Trade facilities', ['Commerce', 'Fisheries and aquaculture', 'Agriculture']),
   B(25, 'University building', 'Education facilities', ['Education']),
   B(26, 'Sewage treatment plant', 'Sanitation', ['Water and sanitation']),
   B(27, 'Guest house', 'Accommodation', ['Tourism']),
 ];
+
+/* Units per asset: a unit on each asset is a logged backend need (Damages and Baseline data). */
+const UNITS = { 1: 'school', 2: 'school', 3: 'm²', 4: 'centre', 5: 'dwelling', 6: 'dwelling', 7: 'km', 8: 'km', 9: 'm', 10: 'plant', 11: 'km', 12: 'substation', 13: 'km', 14: 'tower', 15: 'km', 16: 'm²', 17: 'boat', 18: 'm²', 19: 'room', 20: 'm²', 21: 'm', 22: 'kW', 23: 'm²', 24: 'm²', 25: 'm²', 26: 'plant', 27: 'room', 101: 'shelter', 102: 'station', 103: 'compound' };
+export const assetStore = createStore(ASSETS0.map((a) => ({ ...a, unit: UNITS[a.id] || '' })));
 
 function Sectors({ list }) {
   if (!list.length) return <span className="text-fg-2">None</span>;
@@ -46,8 +52,56 @@ function Sectors({ list }) {
   return <span title={list.join(', ')}>{shown}{list.length > 2 && <span className="text-fg-2"> +{list.length - 2}</span>}</span>;
 }
 
-function AssetDialog({ item, onClose, onSave }) {
-  const [f, setF] = useState({ name: item?.name ?? '', category: item?.category ?? '', nationalId: item?.nationalId ?? '', notes: item?.notes ?? '', sectors: item?.sectors ?? [] });
+
+/* Sector tree select (design system "tree select"): the sector tree opens in a popover under the field, with tick boxes.
+   Any level can be ticked. A parent shows a dash when something inside it is ticked but not the parent itself. */
+const inTree = (n, sel) => (n.children || []).some((c) => sel.includes(c.name) || inTree(c, sel));
+const matches = (n, q) => n.name.toLowerCase().includes(q) || (n.children || []).some((c) => matches(c, q));
+function SectorTreeSelect({ value, onChange, labelId }) {
+  const [q, setQ] = useState('');
+  const [open, setOpen] = useState(() => new Set(SECTOR_TREE.map((n) => n.id)));
+  const ql = q.trim().toLowerCase();
+  const toggle = (name) => onChange(value.includes(name) ? value.filter((x) => x !== name) : [...value, name]);
+  const row = (n, depth) => {
+    if (ql && !matches(n, ql)) return null;
+    const kids = n.children || [];
+    const isOpen = ql ? true : open.has(n.id);
+    const some = !value.includes(n.name) && inTree(n, value);
+    return (
+      <li key={n.id}>
+        <div className="flex min-h-8 items-center gap-1" style={{ paddingLeft: depth * 16 }}>
+          {kids.length ? (
+            <Button className="icon-btn" aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${n.name}`} aria-expanded={isOpen}
+              onPress={() => setOpen((s) => { const x = new Set(s); if (x.has(n.id)) x.delete(n.id); else x.add(n.id); return x; })}>
+              <ChevronRight className="i" aria-hidden="true" style={{ transform: isOpen ? 'rotate(90deg)' : 'none' }} />
+            </Button>
+          ) : <span className="inline-block w-8" aria-hidden="true" />}
+          <Checkbox className="check" isSelected={value.includes(n.name)} isIndeterminate={some} onChange={() => toggle(n.name)}>
+            {({ isIndeterminate }) => (<><span className="box" aria-hidden="true">{isIndeterminate ? <Minus className="i" /> : <Check className="i" />}</span>{n.name}</>)}
+          </Checkbox>
+        </div>
+        {kids.length > 0 && isOpen && <ul className="list-none">{kids.map((c) => row(c, depth + 1))}</ul>}
+      </li>
+    );
+  };
+  return (
+    <DialogTrigger onOpenChange={(o) => { if (!o) setQ(''); }}>
+      <Button className="select-trigger flex h-8 w-full items-center justify-between gap-2 rounded-md border border-control bg-surface px-3 text-fg" aria-labelledby={`${labelId} ${labelId}-value`}>
+        <span id={`${labelId}-value`} className={value.length ? '' : 'text-fg-2'}>{value.length ? `${value.length} selected` : 'Select sectors'}</span>
+        <ChevronDown className="i text-fg-2" aria-hidden="true" />
+      </Button>
+      <Popover className="pop" placement="bottom start" offset={4} style={{ width: 'var(--trigger-width)' }}>
+        <Dialog className="pop-card flex flex-col gap-2 p-2 outline-none" aria-label="Sectors">
+          <SearchField aria-label="Search sectors" value={q} onChange={setQ} autoFocus><Input className="input w-full" placeholder="Search sectors" /></SearchField>
+          <ul className="list-none overflow-auto" style={{ maxHeight: 320 }} aria-label="Sectors">{SECTOR_TREE.map((n) => row(n, 0))}</ul>
+        </Dialog>
+      </Popover>
+    </DialogTrigger>
+  );
+}
+
+export function AssetDialog({ item, initialName = '', onClose, onSave }) {
+  const [f, setF] = useState({ name: item?.name ?? initialName, unit: item?.unit ?? '', category: item?.category ?? '', nationalId: item?.nationalId ?? '', notes: item?.notes ?? '', sectors: item?.sectors ?? [] });
   const [err, setErr] = useState('');
   const set = (k) => (v) => { setF((x) => ({ ...x, [k]: v })); if (k === 'name') setErr(''); };
   return (
@@ -58,9 +112,20 @@ function AssetDialog({ item, onClose, onSave }) {
         <Field label="Category" optional value={f.category} onChange={set('category')} />
         <Field label="National ID" optional value={f.nationalId} onChange={set('nationalId')} help="The code your country uses for this asset." />
       </div>
+      <Field label="Unit" optional value={f.unit} onChange={set('unit')} help="What one is counted in, for example dwelling, km or m². Used for values in Baseline data and in Damages." />
       <div className="field">
         <span className="field-label" id="asset-sectors">Sectors <span className="font-normal text-fg-2">(optional)</span></span>
-        <MultiSelect label="Sectors" options={SECTORS} noun={f.sectors.length === 1 ? 'sector' : 'sectors'} placeholder="Select sectors" value={f.sectors} onChange={set('sectors')} />
+        <SectorTreeSelect value={f.sectors} onChange={set('sectors')} labelId="asset-sectors" />
+        {f.sectors.length > 0 && (
+          <ul className="flex flex-col rounded-md border border-border bg-surface" aria-labelledby="asset-sectors">
+            {f.sectors.map((s, i) => (
+              <li key={s} className={`flex items-center justify-between gap-3 px-4 py-2 ${i ? 'border-t border-border-subtle' : ''}`}>
+                <span>{s}</span>
+                <Button className="icon-btn" aria-label={`Remove ${s}`} onPress={() => set('sectors')(f.sectors.filter((x) => x !== s))}><X className="i" aria-hidden="true" /></Button>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
       <Field label="Notes" optional multiline value={f.notes} onChange={set('notes')} />
     </Dlg>
@@ -68,7 +133,7 @@ function AssetDialog({ item, onClose, onSave }) {
 }
 
 export function AssetsView({ notify }) {
-  const [assets, setAssets] = useState(ASSETS);
+  const [assets, setAssets] = useStore(assetStore);
   const [q, setQ] = useState('');
   const [type, setType] = useState('All');
   const [sort, setSort] = useState({ column: 'name', direction: 'ascending' });
