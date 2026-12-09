@@ -26,17 +26,17 @@ const NAV_VIEWS = { ev: 'events', ss: 'system', am: 'access', om: 'orgs', gl: 'g
 /* ---- Navigation structure (from the current DELTA nav) ---- */
 const NAV = [
   { id: 'data', label: 'Data', current: true, items: [
-    { id: 'haz', label: 'Hazardous events', desc: 'Monitor hazardous situations' },
-    { id: 'ev', label: 'Disaster events', desc: 'View all events', current: true },
-    { id: 'rec', label: 'Disaster impact', desc: 'Complete disaster documentations' },
+    { id: 'haz', label: 'Hazardous events' },
+    { id: 'ev', label: 'Disaster events', current: true },
+    { id: 'rec', label: 'Disaster impact' },
   ] },
   { id: 'analysis', label: 'Analysis', items: [
-    { id: 'sec', label: 'Sectors', desc: 'Analyze data by sectors' },
-    { id: 'hz', label: 'Hazards', desc: 'Analyze data by hazards' },
-    { id: 'evs', label: 'Disaster events', desc: 'Analyze data by disaster events' },
+    { id: 'sec', label: 'Sectors' },
+    { id: 'hz', label: 'Hazards' },
+    { id: 'evs', label: 'Disaster events' },
   ] },
   { id: 'about', label: 'About', items: [
-    { id: 'sys', label: 'About the system', desc: 'System information' },
+    { id: 'sys', label: 'About the system' },
     { id: 'tech', label: 'Technical specifications' },
     { id: 'part', label: 'Partners' },
     { id: 'meth', label: 'Methodologies' },
@@ -44,14 +44,15 @@ const NAV = [
     { id: 'faq', label: 'FAQ' },
   ] },
   { id: 'settings', label: 'Settings', align: 'end', items: [
-    { id: 'ss', label: 'System settings', desc: 'Configure system preferences' },
-    { id: 'am', label: 'Access management', desc: 'Manage user permissions' },
-    { id: 'om', label: 'Organization management', desc: 'Manage organizations' },
+    { id: 'ss', label: 'System settings' },
+    { id: 'am', label: 'Access management' },
+    { id: 'om', label: 'Organization management' },
     { id: 'gl', label: 'Geographic levels' },
     { id: 'sc', label: 'Sectors' },
     { id: 'ak', label: 'API keys' },
     { id: 'as', label: 'Assets' },
-    { id: 'bd', label: 'Baseline data', desc: 'Asset values by year and area' },
+    { id: 'bd', label: 'Baseline data' },
+    { id: 'he', label: 'Human effects breakdowns' },
   ] },
 ];
 const USER_MENU = [
@@ -62,8 +63,8 @@ const USER_MENU = [
   { id: 'out', label: 'Sign out' },
 ];
 const SITES = [
-  { id: 'haiti', label: 'DGPC Haiti', desc: 'Official' },
-  { id: 'training', label: 'DGPC Haiti Training', desc: 'Training' },
+  { id: 'haiti', label: 'DGPC Haiti' },
+  { id: 'training', label: 'DGPC Haiti Training' },
 ];
 
 const EVENTS = [
