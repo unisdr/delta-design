@@ -11,8 +11,8 @@ import { Dlg, Field } from './kit.jsx';
 const ROLES = [
   { id: 'Data viewer', desc: 'view data and use analytics.' },
   { id: 'Data collector', desc: 'add, edit and import data.' },
-  { id: 'Data validator', desc: 'validate data.' },
-  { id: 'Admin', desc: 'manage access and country settings.' },
+  { id: 'Data validator', desc: 'add, edit, import and validate data.' },
+  { id: 'Admin', desc: 'do everything, including managing access and country settings.' },
   { id: 'Super admin', desc: 'manage global access and country accounts.' },
 ];
 const ORGS = ['DGPC Haiti', 'UNDRR Bangkok', 'Ministry of Interior', 'Red Cross Haiti', 'Statistics Office'];
@@ -113,11 +113,11 @@ function InviteDialog({ isOpen, onClose, onInvite, user }) {
                   {editing && <Text slot="description" className="field-help">Only the main admin can change the email address.</Text>}
                   <FieldError className="field-error">{errs.email}</FieldError>
                 </TextField>
-                <FormSelect label="Organization" required items={orgs} value={org} onChange={(v) => { setOrg(v); clear('org'); }} placeholder="Select an organization" error={errs.org}
+                <FormSelect label="Organization" required items={[...orgs, 'Other']} value={org} onChange={(v) => { setOrg(v); clear('org'); }} placeholder="Select an organization" error={errs.org}
                   onAdd={() => setAddOrg(true)} addLabel="Add organization" />
                 <div className="flex flex-col gap-2">
                   <FormSelect label="Role" required items={ROLES.map((r) => r.id)} value={role} onChange={(v) => { setRole(v); clear('role'); }} placeholder="Select a role" error={errs.role} />
-                  {desc && <p className="field-help" aria-live="polite">A {role.toLowerCase()} can {desc}</p>}
+                  {desc && <p className="field-help" aria-live="polite">{/^[aeiou]/i.test(role) ? 'An' : 'A'} {role.toLowerCase()} can {desc}</p>}
                 </div>
               </div>
               <div className="modal-foot">
@@ -134,7 +134,7 @@ function InviteDialog({ isOpen, onClose, onInvite, user }) {
           onSubmit={() => {
             const n = newOrg.trim();
             if (!n) { setNewOrgErr('Enter a name.'); return; }
-            if (orgs.some((o) => o.toLowerCase() === n.toLowerCase())) { setNewOrgErr(`${n} is already in the list.`); return; }
+            if ([...orgs, 'Other'].some((o) => o.toLowerCase() === n.toLowerCase())) { setNewOrgErr(`${n} is already in the list.`); return; }
             ORGS.push(n); setOrgs([...ORGS]); setOrg(n); clear('org'); setAddOrg(false); setNewOrg(''); setNewOrgErr('');
           }}>
           <Field label="Name" value={newOrg} onChange={(v) => { setNewOrg(v); setNewOrgErr(''); }} error={newOrgErr} autoFocus help="It is also added to Organization management." />

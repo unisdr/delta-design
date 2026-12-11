@@ -108,19 +108,21 @@ function SectorTreeSelect({ value, onChange, labelId }) {
 export function AssetDialog({ item, initialName = '', onClose, onSave }) {
   const [f, setF] = useState({ name: item?.name ?? initialName, unit: item?.unit ?? '', category: item?.category ?? '', nationalId: item?.nationalId ?? '', notes: item?.notes ?? '', sectors: item?.sectors ?? [] });
   const [err, setErr] = useState('');
-  const set = (k) => (v) => { setF((x) => ({ ...x, [k]: v })); if (k === 'name') setErr(''); };
+  const [secErr, setSecErr] = useState('');
+  const set = (k) => (v) => { setF((x) => ({ ...x, [k]: v })); if (k === 'name') setErr(''); if (k === 'sectors' && v.length) setSecErr(''); };
   return (
     <Dlg wide title={item ? 'Edit asset' : 'Add asset'} onClose={onClose} submitLabel={item ? 'Save changes' : 'Add asset'}
-      onSubmit={() => { if (!f.name.trim()) { setErr('Enter a name.'); return; } onSave({ ...f, name: f.name.trim() }); }}>
+      onSubmit={() => { const e1 = f.name.trim() ? '' : 'Enter a name.'; const e2 = f.sectors.length ? '' : 'Select at least one sector.'; setErr(e1); setSecErr(e2); if (e1 || e2) return; onSave({ ...f, name: f.name.trim() }); }}>
       <Field label="Name" value={f.name} onChange={set('name')} error={err} autoFocus />
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <Field label="Category" optional value={f.category} onChange={set('category')} />
         <Field label="National ID" optional value={f.nationalId} onChange={set('nationalId')} help="The code your country uses for this asset." />
       </div>
       <Field label="Unit" optional value={f.unit} onChange={set('unit')} help="What one is counted in, for example dwelling, km or m². Used for values in Baseline data and in Damages." />
-      <div className="field">
-        <span className="field-label" id="asset-sectors">Sectors</span>
+      <div className="field" data-invalid={secErr ? true : undefined}>
+        <span className="field-label" id="asset-sectors">Sectors<span className="font-normal text-fg-2"> (required)</span></span>
         <SectorTreeSelect value={f.sectors} onChange={set('sectors')} labelId="asset-sectors" />
+        {secErr && <p className="field-error" role="alert">{secErr}</p>}
         {f.sectors.length > 0 && (
           <ul className="flex flex-col rounded-md border border-border bg-surface" aria-labelledby="asset-sectors">
             {f.sectors.map((s, i) => (
