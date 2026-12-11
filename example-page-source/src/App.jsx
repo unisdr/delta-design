@@ -18,10 +18,13 @@ import { SectorsView } from './sectors.jsx';
 import { ApiKeysView } from './apikeys.jsx';
 import { AssetsView } from './assets.jsx';
 import { BaselineView } from './baseline.jsx';
+import { AnalysisView } from './analysis.jsx';
 import { DetailView } from '../lib/showcase';
 
 /* Prototype only: menu items that open a built screen. */
-const NAV_VIEWS = { ev: 'events', ss: 'system', am: 'access', om: 'orgs', gl: 'geo', sc: 'sectors', ak: 'apikeys', as: 'assets', bd: 'baseline' };
+const NAV_VIEWS = { ev: 'events', ss: 'system', am: 'access', om: 'orgs', gl: 'geo', sc: 'sectors', ak: 'apikeys', as: 'assets', bd: 'baseline', 'an-overview': 'analysis', 'an-people': 'analysis', 'an-damage': 'analysis', 'an-events': 'analysis', 'an-sendai': 'analysis' };
+const isCur = (id, view, anTab) => NAV_VIEWS[id] === view && (!id.startsWith('an-') || id === `an-${anTab}`);
+const go = (k, setView, setAnTab) => { const v = NAV_VIEWS[k]; if (!v) return false; if (k.startsWith('an-')) setAnTab(k.slice(3)); setView(v); return true; };
 
 /* ---- Navigation structure (from the current DELTA nav) ---- */
 const NAV = [
@@ -31,9 +34,11 @@ const NAV = [
     { id: 'rec', label: 'Disaster impact' },
   ] },
   { id: 'analysis', label: 'Analysis', items: [
-    { id: 'sec', label: 'Sectors' },
-    { id: 'hz', label: 'Hazards' },
-    { id: 'evs', label: 'Disaster events' },
+    { id: 'an-overview', label: 'Overview' },
+    { id: 'an-people', label: 'People' },
+    { id: 'an-damage', label: 'Damage and losses' },
+    { id: 'an-events', label: 'Events' },
+    { id: 'an-sendai', label: 'Sendai Framework' },
   ] },
   { id: 'about', label: 'About', items: [
     { id: 'sys', label: 'About the system' },
@@ -85,6 +90,7 @@ const notify = (title) => { if (lastToast) toasts.close(lastToast); const key = 
 
 export default function App() {
   const [view, setView] = useState(import.meta.env.VITE_VIEW || 'events');
+  const [anTab, setAnTab] = useState('overview');
   const [openNav, setOpenNav] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [site, setSite] = useState('haiti');
@@ -122,6 +128,7 @@ export default function App() {
           <ToggleButton id="apikeys" className="proto-btn">API keys</ToggleButton>
           <ToggleButton id="assets" className="proto-btn">Assets</ToggleButton>
           <ToggleButton id="baseline" className="proto-btn">Baseline data</ToggleButton>
+          <ToggleButton id="analysis" className="proto-btn">Analysis</ToggleButton>
           <ToggleButton id="profile" className="proto-btn">Profile</ToggleButton>
         </ToggleButtonGroup>
       </div>
@@ -145,9 +152,9 @@ export default function App() {
             <nav className="hidden md:flex gap-1" aria-label="Main">
               {NAV.map((n) => {
                 const cur = n.items.find((it) => NAV_VIEWS[it.id] === view);
-                const items = n.items.map((it) => ({ ...it, current: NAV_VIEWS[it.id] === view }));
+                const items = n.items.map((it) => ({ ...it, current: isCur(it.id, view, anTab) }));
                 return (
-                <NavMenu key={n.id} {...n} items={items} current={!!cur || (n.id === 'data' && !Object.values(NAV_VIEWS).includes(view))} openId={openNav} setOpenId={setOpenNav} onAction={(k) => { const v = NAV_VIEWS[k]; if (v) { setView(v); setOpenNav(null); } }} />
+                <NavMenu key={n.id} {...n} items={items} current={!!cur || (n.id === 'data' && !Object.values(NAV_VIEWS).includes(view))} openId={openNav} setOpenId={setOpenNav} onAction={(k) => { if (go(k, setView, setAnTab)) setOpenNav(null); }} />
                 );
               })}
             </nav>
@@ -189,6 +196,7 @@ export default function App() {
           {view === 'apikeys' && <ApiKeysView notify={notify} />}
           {view === 'assets' && <AssetsView notify={notify} />}
           {view === 'baseline' && <BaselineView notify={notify} />}
+          {view === 'analysis' && <AnalysisView notify={notify} tab={anTab} setTab={setAnTab} />}
         </main>
       ) : (
       <main className="wrap">

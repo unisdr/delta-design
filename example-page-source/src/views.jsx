@@ -6,7 +6,7 @@ import {
   CalendarGridHeader, CalendarGridBody, CalendarHeaderCell, Heading, Button,
   Select, SelectValue, ListBox, ListBoxItem,
 } from 'react-aria-components';
-import { Check, ChevronDown, ChevronLeft, ChevronRight, CalendarDays, Inbox, SearchX, TriangleAlert, RotateCw } from 'lucide-react';
+import { Download, Check, ChevronDown, ChevronLeft, ChevronRight, CalendarDays, Inbox, SearchX, TriangleAlert, RotateCw } from 'lucide-react';
 import {
   LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LabelList,
 } from 'recharts';
@@ -220,19 +220,19 @@ const PER_MONTH = [6, 9, 7, 11, 14, 18, 22, 27, 19, 12].map((v, i) => ({ m: MONT
 const BY_HAZARD = [
   { h: 'Flood', v: 46 }, { h: 'Hurricane', v: 31 }, { h: 'Drought', v: 22 }, { h: 'Earthquake', v: 15 }, { h: 'Landslide', v: 9 },
 ];
-const INK = 'var(--fg-2)';
+export const INK = 'var(--fg-2)';
 
-function ChartTip({ active, payload, label, unit }) {
+export function ChartTip({ active, payload, label, unit, fmt }) {
   if (!active || !payload?.length) return null;
   return (
     <div className="chart-tip">
       <div className="text-fg-2">{label ?? payload[0].payload.h}</div>
-      <div className="tnum">{payload[0].value} {unit}</div>
+      <div className="tnum">{fmt ? fmt(payload[0].value) : payload[0].value} {unit}</div>
     </div>
   );
 }
 
-function ChartCard({ title, caption, rows, cols, children }) {
+export function ChartCard({ title, caption, rows, cols, children, onDownload, action }) {
   const [table, setTable] = useState(false);
   return (
     <section className="card p-6 flex flex-col gap-4" aria-label={title}>
@@ -241,7 +241,11 @@ function ChartCard({ title, caption, rows, cols, children }) {
           <h2 className="t-section">{title}</h2>
           <p className="text-fg-2">{caption}</p>
         </div>
-        <DButton variant="ghost" onPress={() => setTable((t) => !t)}>{table ? 'Show chart' : 'Show as table'}</DButton>
+        <div className="flex shrink-0 items-center gap-1">
+          {action}
+          <DButton variant="ghost" onPress={() => setTable((t) => !t)}>{table ? 'Show chart' : 'Show as table'}</DButton>
+          {onDownload && <Button className="icon-btn" aria-label={`Download: ${title}`} onPress={onDownload}><Download className="i" aria-hidden="true" /></Button>}
+        </div>
       </div>
       {table ? (
         <table className="mini-table">

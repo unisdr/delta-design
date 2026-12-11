@@ -8,6 +8,8 @@
   --border: #DDE1EC; --border-subtle: #EEF0F5; --border-strong: #C4CAD9; --control-border: #8A92A8;
   --fg: #111829; --fg-2: #485270; --fg-3: #9BA3B8; --fg-inverse: #FFFFFF;
   --accent: #2D6FA3; --accent-hover: #245A85; --accent-active: #1A4464; --accent-100: #E8F1F9;
+  --chart-category-1: #2D6FA3; --chart-category-2: #eb6834; --chart-category-3: #1baf7a;
+  --chart-magnitude-1: #cde2fb; --chart-magnitude-2: #86b6ef; --chart-magnitude-3: #3987e5; --chart-magnitude-4: #256abf; --chart-magnitude-5: #104281;
   --good: #146B40; --good-bg: #E6F4EC; --good-border: #C0E4CE;
   --warn: #A85C00; --warn-bg: #FEF3E2; --warn-border: #FDDBA6;
   --crit: #C8352A; --crit-bg: #FDECEA; --crit-border: #F9C5C1;
@@ -128,6 +130,12 @@ html, html body { background: var(--bg) !important; color: var(--fg); }
     font-size: 14px; font-weight: var(--fw-ui); color: var(--fg-2); outline: none; transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease); }
   .nav-trigger[data-hovered], .nav-trigger[aria-expanded="true"] { color: var(--fg); background: color-mix(in srgb, var(--inset) 55%, transparent); }
   .nav-trigger[data-current] { color: var(--fg); background: var(--inset); }
+  /* Tabs: pill style matching the nav triggers (DESIGN.md, Tabs). */
+  .tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+  .tab { height: 32px; padding: 0 12px 2px; display: inline-flex; align-items: center; border-radius: 9999px; color: var(--fg-2); cursor: default; outline: none; transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease); }
+  .tab[data-hovered] { color: var(--fg); background: color-mix(in srgb, var(--inset) 55%, transparent); }
+  .tab[data-selected] { color: var(--fg); background: var(--inset); }
+  .tab[data-focus-visible] { outline: 2px solid var(--accent); outline-offset: 2px; }
   .nav-trigger .i { transition: transform var(--dur-fast) var(--ease); }
   .nav-trigger[aria-expanded="true"] .i { transform: rotate(180deg); }
   .chev { stroke-width: 1.5; }
@@ -181,6 +189,8 @@ html, html body { background: var(--bg) !important; color: var(--fg); }
   /* surfaces */
   .card { background: var(--surface); border: 1px solid var(--card-border); border-radius: var(--radius-lg); }
   .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1px; background: var(--card-border); overflow: hidden; }
+  .kpis-fixed { grid-template-columns: repeat(2, 1fr); }
+  @media (min-width: 768px) { .kpis-fixed { grid-template-columns: repeat(var(--kpi-cols), 1fr); } }
   .kpi { background: var(--surface); padding: 16px 24px; display: flex; flex-direction: column; gap: 4px; }
 
   /* table */
