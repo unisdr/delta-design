@@ -2,7 +2,7 @@
 
 Design rules for anyone building DELTA UI, human or AI-assisted ("vibe coding"). Read this before writing UI code. The code standards are in [AGENTS.md](https://github.com/PreventionWeb/delta/blob/main/AGENTS.md) in the DELTA repo; this file covers the visual and interaction side only.
 
-Status: draft v0.7.5, written from `tokens.json` v0.7.5. Owner: the DELTA design lead (UNDRR, IDTS unit). No items are pending; the earlier proposals were agreed on 2026-11-09, the added components on 2026-11-10, WCAG 2.2 on 2026-11-11 the table, pagination and tree list rules on 2026-11-12, and the clean-up of this file on 2026-12-08 (chart tokens, dialog scope, one toast at a time, writing rules in their own section) the footer on 2026-12-09 and the dialog height rule on 2026-12-11.
+Status: draft v0.7.6, written from `tokens.json` v0.7.6. Owner: the DELTA design lead (UNDRR, IDTS unit). No items are pending; the earlier proposals were agreed on 2026-11-09, the added components on 2026-11-10, WCAG 2.2 on 2026-11-11 the table, pagination and tree list rules on 2026-11-12, and the clean-up of this file on 2026-12-08 (chart tokens, dialog scope, one toast at a time, writing rules in their own section) the footer on 2026-12-09 the dialog height rule on 2026-12-11 and the map on 2026-12-14.
 
 ## Source of truth
 
@@ -146,6 +146,8 @@ Navigation and lists
 - **Tree list**: a hierarchy shown as rows inside a card (sectors, geographic levels). Rows 40px with `--border-subtle` dividers, 24px indent per level, 24px chevron button per branch (right closed, down open). A column header row (column-header role) sits above; columns after the name have fixed widths so they line up across levels. A row with children opens and closes on click and shows the hand cursor and `--inset` hover fill. A row without children does nothing on click and has neither. Optional 32px action icon buttons at the row end. Search filters the tree and opens the matches; "Expand all" and "Collapse all" are ghost buttons. A count sits in the footer. React Aria Tree. Use the smaller Tree (32px rows) for picking inside forms and popovers.
 - **List item** (replaces PrimeReact DataView): 56px row, 16px horizontal padding, body-strong title, caption detail line in `--fg-2`, chevron on the right, 1px `--border-subtle` divider, hover `--inset` at 55%. The list sits in a surface container with 1px `--border` and radius-lg.
 - **Segmented button**: joined segments in one container (1px `--control-border`, radius-md), segments 32px high with 12px horizontal padding, selected `--inset`, hover `--inset` at 55%, disabled. For switching views of the same data (Table, Chart, Map). React Aria ToggleButtonGroup, single selection.
+- **Map**: Leaflet with the Esri World Light Gray Canvas base map and its attribution. Container: radius-lg, 1px `--card-border`, `--inset` background, 320px high (260px on small screens). Areas: `--accent` fill, 2px white outline; points: 8px circle in `--accent`, 2px white outline. The view fits the shapes with padding, maximum zoom 16. "View full map" (secondary button, 12px from the top right) opens the map in a large dialog (full screen on small screens). The map is a region labelled "Map of [place]". Drawing on a map needs a mouse or touch screen, so every map has a keyboard alternative (for example the Geographic levels field) and a text or table alternative. Agreed 2026-12-14.
+- **Map: figures by area (choropleth)**: one hue, five classes from `--chart-magnitude-1` (lowest) to `--chart-magnitude-5` (highest); areas with no data in `--inset`, kept apart from zero. White 1px outlines between areas. A legend under the map shows each class with its range and "No data". Hover or keyboard focus on an area shows its name and value. "Show as table" lists the same figures by area. Agreed 2026-12-14.
 - **Stepper**: React Aria has none, so it is built by us. Marker 24px circle: complete = `--accent` fill with a check, current = surface fill with 2px `--accent` border and the number in accent, upcoming = surface fill with 1px `--control-border` and the number in `--fg-2`. Label body-strong when current, body otherwise. Connector 1px, 48px long, `--accent` after a completed step, `--border` otherwise.
 - **Avatar**: 28px circle (32px large), `--inset` fill, initials in the label role.
 - **Divider**: 1px `--border`, horizontal or vertical. React Aria Separator.
@@ -171,4 +173,4 @@ A feature branch never defines a new pattern. If a token or pattern is missing:
 
 ## Known gaps
 
-- Map choropleth scale not defined.
+- None at the moment.
